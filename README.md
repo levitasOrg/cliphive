@@ -64,6 +64,7 @@ Each clipboard item detects its content type and surfaces instant actions:
 | Navigate items | `↑` / `↓` arrow keys |
 | Paste selected | `Enter` |
 | Delete item | `Delete` key or click the `×` button on the item |
+| Clear all history | Click **Clear history** or press `Ctrl + Alt + D`, then confirm. This also deletes pinned items. |
 | Pin / unpin item | Click the 📌 icon on any item |
 | Paste as plain text | `Ctrl + Alt + V` |
 | Close sidebar | `Escape` or click elsewhere |

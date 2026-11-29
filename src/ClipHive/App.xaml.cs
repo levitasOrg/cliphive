@@ -109,6 +109,11 @@ public partial class App : System.Windows.Application
         bool plainHotkeyOk = _hotkeyService.RegisterPlainText(_msgWindow.Handle,
             settings.PlainTextHotkeyModifiers, settings.PlainTextHotkeyVirtualKey);
         _hotkeyService.PlainTextHotkeyPressed += OnPlainTextHotkeyPressed;
+        _hotkeyService.ClearHistoryHotkeyPressed += OnClearHistoryHotkeyPressed;
+        if (!_hotkeyService.RegisterClearHistory(_msgWindow.Handle))
+            _trayIcon?.ShowBalloonTip(5000, "ClipHive shortcut unavailable",
+                "Ctrl+Alt+D is already in use. The Clear history button is still available.",
+                System.Windows.Forms.ToolTipIcon.Warning);
 
         // A failed registration (another clipboard tool owns the combo) must be
         // surfaced, or the app looks installed-but-dead; with a hidden tray icon it
@@ -303,6 +308,32 @@ public partial class App : System.Windows.Application
 
     private void OnPlainTextHotkeyPressed(object? sender, EventArgs e) =>
         SafeFireAndForget(_paste!.PastePlainTextFromClipboardAsync());
+
+    private bool _clearingHistory;
+    private async void OnClearHistoryHotkeyPressed(object? sender, EventArgs e)
+    {
+        if (_clearingHistory) return;
+        _clearingHistory = true;
+        try
+        {
+            if (_sidebar is not null)
+            {
+                await _sidebar.ConfirmClearHistoryAsync();
+                return;
+            }
+            if (System.Windows.MessageBox.Show(
+                "Delete all saved clipboard history, including pinned items? This cannot be undone.",
+                "Clear clipboard history", MessageBoxButton.YesNo, MessageBoxImage.Warning,
+                MessageBoxResult.No) == MessageBoxResult.Yes)
+                await _sidebarVm!.ClearHistoryAsync();
+        }
+        catch (Exception)
+        {
+            System.Windows.MessageBox.Show("Could not clear clipboard history. Please try again.",
+                "ClipHive", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally { _clearingHistory = false; }
+    }
 
     private void OnClipboardChanged(object? sender, ClipboardTextEventArgs e)
     {

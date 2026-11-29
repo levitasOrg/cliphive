@@ -11,9 +11,11 @@ public sealed class HotkeyService : IHotkeyService, IDisposable
 {
     private const int HotkeyId          = 9001; // main sidebar hotkey
     private const int PlainTextHotkeyId = 9002; // paste-as-plain-text hotkey
+    private const int ClearHistoryHotkeyId = 9003;
 
     private IntPtr _registeredHwnd      = IntPtr.Zero;
     private IntPtr _plainTextHwnd       = IntPtr.Zero;
+    private IntPtr _clearHistoryHwnd = IntPtr.Zero;
     private bool _disposed;
 
     /// <summary>Raised when the main sidebar hotkey is pressed.</summary>
@@ -21,6 +23,18 @@ public sealed class HotkeyService : IHotkeyService, IDisposable
 
     /// <summary>Raised when the plain-text paste hotkey is pressed.</summary>
     public event EventHandler? PlainTextHotkeyPressed;
+    public event EventHandler? ClearHistoryHotkeyPressed;
+
+    public bool RegisterClearHistory(IntPtr hwnd)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_clearHistoryHwnd != IntPtr.Zero)
+            Win32.UnregisterHotKey(_clearHistoryHwnd, ClearHistoryHotkeyId);
+        _clearHistoryHwnd = IntPtr.Zero;
+        bool ok = Win32.RegisterHotKey(hwnd, ClearHistoryHotkeyId, 0x0003, 0x44);
+        if (ok) _clearHistoryHwnd = hwnd;
+        return ok;
+    }
 
     /// <summary>
     /// Registers the main sidebar hotkey on the supplied window handle.
@@ -73,6 +87,8 @@ public sealed class HotkeyService : IHotkeyService, IDisposable
             HotkeyPressed?.Invoke(this, EventArgs.Empty);
         else if (id == PlainTextHotkeyId)
             PlainTextHotkeyPressed?.Invoke(this, EventArgs.Empty);
+        else if (id == ClearHistoryHotkeyId)
+            ClearHistoryHotkeyPressed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <inheritdoc />
@@ -91,6 +107,11 @@ public sealed class HotkeyService : IHotkeyService, IDisposable
         {
             Win32.UnregisterHotKey(_plainTextHwnd, PlainTextHotkeyId);
             _plainTextHwnd = IntPtr.Zero;
+        }
+        if (_clearHistoryHwnd != IntPtr.Zero)
+        {
+            Win32.UnregisterHotKey(_clearHistoryHwnd, ClearHistoryHotkeyId);
+            _clearHistoryHwnd = IntPtr.Zero;
         }
     }
 }

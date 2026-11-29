@@ -299,6 +299,28 @@ public sealed class SidebarViewModelTests
     // ── ClearAllCommand ───────────────────────────────────────────────────────
 
     [Fact]
+    public async Task ClearHistoryAsync_RemovesPinnedAndUnpinnedAfterStorageSucceeds()
+    {
+        var (vm, storage, _) = CreateSut();
+        storage.Setup(s => s.DeleteAllAsync(false)).Returns(Task.CompletedTask);
+        vm.Items.Add(new ClipboardItemViewModel(MakeItem(1, "ordinary"), "ordinary"));
+        vm.Items.Add(new ClipboardItemViewModel(MakeItem(2, "pinned", pinned: true), "pinned"));
+        await vm.ClearHistoryAsync();
+        storage.Verify(s => s.DeleteAllAsync(false), Times.Once);
+        Assert.Empty(vm.Items);
+    }
+
+    [Fact]
+    public async Task ClearHistoryAsync_KeepsItemsWhenStorageFails()
+    {
+        var (vm, storage, _) = CreateSut();
+        storage.Setup(s => s.DeleteAllAsync(false)).ThrowsAsync(new InvalidOperationException());
+        vm.Items.Add(new ClipboardItemViewModel(MakeItem(1, "item"), "item"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => vm.ClearHistoryAsync());
+        Assert.Single(vm.Items);
+    }
+
+    [Fact]
     public void ClearAllCommand_RemovesNonPinnedItems()
     {
         var (vm, storage, _) = CreateSut();

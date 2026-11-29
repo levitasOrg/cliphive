@@ -18,6 +18,30 @@ public partial class SidebarWindow : Window
 {
     private SidebarViewModel? _viewModel;
     private bool _closing;
+    private bool _confirmingClear;
+
+    private async void ClearHistory_Click(object sender, RoutedEventArgs e)
+        => await ConfirmClearHistoryAsync();
+
+    public async Task ConfirmClearHistoryAsync()
+    {
+        if (_viewModel is null || _confirmingClear) return;
+        _confirmingClear = true;
+        try
+        {
+            if (System.Windows.MessageBox.Show(this,
+                "Delete all saved clipboard history, including pinned items? This cannot be undone.",
+                "Clear clipboard history", MessageBoxButton.YesNo, MessageBoxImage.Warning,
+                MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            await _viewModel.ClearHistoryAsync();
+        }
+        catch (Exception)
+        {
+            System.Windows.MessageBox.Show(this, "Could not clear clipboard history. Please try again.",
+                "ClipHive", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally { _confirmingClear = false; }
+    }
 
     // Guard: don't close on deactivation until the window is fully shown.
     // Without this, the hotkey keypress itself can deactivate the window immediately.
@@ -108,7 +132,7 @@ public partial class SidebarWindow : Window
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam,
                            IntPtr lParam, ref bool handled)
     {
-        if (!_isReady) return IntPtr.Zero;
+        if (!_isReady || _confirmingClear) return IntPtr.Zero;
 
         switch (msg)
         {
@@ -146,7 +170,7 @@ public partial class SidebarWindow : Window
     // keypress instantly closes the window" bug the guard exists to prevent.
     private void Window_Deactivated(object sender, EventArgs e)
     {
-        if (_isReady) DismissWindow();
+        if (_isReady && !_confirmingClear) DismissWindow();
     }
 
     private void DismissWindow()

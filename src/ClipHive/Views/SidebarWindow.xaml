@@ -75,6 +75,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <!-- Search icon — Segoe MDL2 Assets "Search" glyph (E721) -->
@@ -117,6 +118,9 @@
                         </TextBlock.Style>
                     </TextBlock>
                 </Grid>
+                <Button Grid.Column="2" Content="Clear history" Click="ClearHistory_Click"
+                        Style="{StaticResource DarkButtonStyle}" FontSize="12"
+                        Padding="8,4" Margin="4,0,0,0" ToolTip="Clear history (Ctrl+Alt+D)" />
             </Grid>
 
             <!-- ── Separator ──────────────────────────────────────── -->
