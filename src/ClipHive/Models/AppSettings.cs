@@ -8,6 +8,8 @@ public sealed class AppSettings
     // MOD_CTRL = 0x0002, MOD_ALT = 0x0001 → Ctrl+Alt+V
     public uint PlainTextHotkeyModifiers { get; set; } = 0x0002 | 0x0001;
     public uint PlainTextHotkeyVirtualKey { get; set; } = 0x56; // 'V'
+    public uint ClearHistoryHotkeyModifiers { get; set; } = 3; // Ctrl + Alt
+    public uint ClearHistoryHotkeyVirtualKey { get; set; } = 0x44; // D
     public AutoClearPolicy AutoClear { get; set; } = AutoClearPolicy.Never;
     public bool StartWithWindows { get; set; } = false;
     public int MaxHistoryCount { get; set; } = 500;

@@ -95,6 +95,8 @@ public interface IHotkeyService
 {
     event EventHandler? HotkeyPressed;
     event EventHandler? PlainTextHotkeyPressed;
+    event EventHandler? ClearHistoryHotkeyPressed;
+    bool RegisterClearHistory(IntPtr hwnd, uint modifiers, uint virtualKey);
     bool Register(IntPtr hwnd, uint modifiers, uint virtualKey);
     bool RegisterPlainText(IntPtr hwnd, uint modifiers, uint virtualKey);
     void Unregister(IntPtr hwnd);

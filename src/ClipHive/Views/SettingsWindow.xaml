@@ -119,6 +119,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="150" />
@@ -130,7 +131,21 @@
             <TextBox x:Name="HotkeyBox"
                      Grid.Row="0" Grid.Column="1"
                      Style="{StaticResource SettingsTextBox}"
-                     Text="{Binding HotkeyDisplay, Mode=TwoWay}"
+                     Text="{Binding HotkeyDisplay, Mode=OneWay}"
+                     IsReadOnly="True"
+                     Cursor="Hand"
+                     ToolTip="Click and press a key combination"
+                     Margin="0,0,0,10"
+                     PreviewKeyDown="HotkeyBox_PreviewKeyDown"
+                     GotFocus="HotkeyBox_GotFocus"
+                     LostFocus="HotkeyBox_LostFocus" />
+
+            <!-- Hotkey -->
+            <Label Grid.Row="1" Grid.Column="0" Content="Clear history:" VerticalAlignment="Center" Margin="0,0,0,10" />
+            <TextBox x:Name="ClearBox"
+                     Grid.Row="1" Grid.Column="1"
+                     Style="{StaticResource SettingsTextBox}"
+                     Text="{Binding ClearDisplay, Mode=OneWay}"
                      IsReadOnly="True"
                      Cursor="Hand"
                      ToolTip="Click and press a key combination"
@@ -140,8 +155,8 @@
                      LostFocus="HotkeyBox_LostFocus" />
 
             <!-- Auto-clear -->
-            <Label Grid.Row="1" Grid.Column="0" Content="Auto-clear:" VerticalAlignment="Center" Margin="0,0,0,10" />
-            <ComboBox Grid.Row="1" Grid.Column="1"
+            <Label Grid.Row="2" Grid.Column="0" Content="Auto-clear:" VerticalAlignment="Center" Margin="0,0,0,10" />
+            <ComboBox Grid.Row="2" Grid.Column="1"
                       ItemsSource="{Binding AutoClearPolicies}"
                       SelectedItem="{Binding AutoClearPolicy, Mode=TwoWay}"
                       Margin="0,0,0,10">
@@ -154,22 +169,22 @@
             </ComboBox>
 
             <!-- Start with Windows -->
-            <Label Grid.Row="2" Grid.Column="0" Content="Start with Windows:" VerticalAlignment="Center" Margin="0,0,0,10" />
-            <CheckBox Grid.Row="2" Grid.Column="1"
+            <Label Grid.Row="3" Grid.Column="0" Content="Start with Windows:" VerticalAlignment="Center" Margin="0,0,0,10" />
+            <CheckBox Grid.Row="3" Grid.Column="1"
                       IsChecked="{Binding StartWithWindows, Mode=TwoWay}"
                       VerticalAlignment="Center"
                       Margin="0,0,0,10" />
 
             <!-- Hide from tray -->
-            <Label Grid.Row="3" Grid.Column="0" Content="Hide from tray:" VerticalAlignment="Center" Margin="0,0,0,10" />
-            <CheckBox Grid.Row="3" Grid.Column="1"
+            <Label Grid.Row="4" Grid.Column="0" Content="Hide from tray:" VerticalAlignment="Center" Margin="0,0,0,10" />
+            <CheckBox Grid.Row="4" Grid.Column="1"
                       IsChecked="{Binding HideFromTray, Mode=TwoWay}"
                       VerticalAlignment="Center"
                       Margin="0,0,0,10" />
 
             <!-- History limit -->
-            <Label Grid.Row="4" Grid.Column="0" Content="History limit:" VerticalAlignment="Center" />
-            <TextBox Grid.Row="4" Grid.Column="1"
+            <Label Grid.Row="5" Grid.Column="0" Content="History limit:" VerticalAlignment="Center" />
+            <TextBox Grid.Row="5" Grid.Column="1"
                      Style="{StaticResource SettingsTextBox}"
                      Text="{Binding MaxHistoryCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         </Grid>

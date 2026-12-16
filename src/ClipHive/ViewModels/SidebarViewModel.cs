@@ -117,6 +117,27 @@ public sealed class SidebarViewModel : INotifyPropertyChanged
         });
     }
 
+    public async Task ClearHistoryAsync()
+    {
+        try
+        {
+            await Task.Run(() => _storage.DeleteAllAsync(keepPinned: false));
+        }
+        catch (HistoryCleanupException)
+        {
+            ResetHistory();
+            throw;
+        }
+        ResetHistory();
+    }
+
+    private void ResetHistory()
+    {
+        ExpandedItem = null;
+        SelectedItem = null;
+        Items.Clear();
+    }
+
     /// <summary>
     /// Called by App when the clipboard monitor fires.
     /// Triggers a lightweight reload so that the new item carries its real DB Id.

@@ -77,6 +77,18 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
         }
     }
 
+    public uint ClearModifiers { get; private set; }
+    public uint ClearKey { get; private set; }
+    public string ClearDisplay => FormatHotkey(ClearModifiers, ClearKey);
+
+    public void SetClearShortcut(uint modifiers, uint key)
+    {
+        if (modifiers == 0 || key == 0) return;
+        ClearModifiers = modifiers;
+        ClearKey = key;
+        OnPropertyChanged(nameof(ClearDisplay));
+    }
+
     public AutoClearPolicy AutoClearPolicy
     {
         get => _autoClearPolicy;
@@ -141,6 +153,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
     {
         var s = _settingsService.Load();
         _loaded = s;
+        SetClearShortcut(s.ClearHistoryHotkeyModifiers, s.ClearHistoryHotkeyVirtualKey);
         _hotkeyModifiers = s.HotkeyModifiers;
         _hotkeyVirtualKey = s.HotkeyVirtualKey;
         _autoClearPolicy = s.AutoClear;
@@ -162,6 +175,8 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
 
         _loaded.HotkeyModifiers = _hotkeyModifiers;
         _loaded.HotkeyVirtualKey = _hotkeyVirtualKey;
+        _loaded.ClearHistoryHotkeyModifiers = ClearModifiers;
+        _loaded.ClearHistoryHotkeyVirtualKey = ClearKey;
         _loaded.AutoClear = _autoClearPolicy;
         _loaded.StartWithWindows = _startWithWindows;
         _loaded.MaxHistoryCount = Math.Clamp(_maxHistoryCount, MinHistoryCount, MaxHistoryCountLimit);
@@ -174,22 +189,24 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
     private void ExecuteCancel() =>
         CancelRequested?.Invoke(this, EventArgs.Empty);
 
-    private void UpdateHotkeyDisplay()
+    private void UpdateHotkeyDisplay() => HotkeyDisplay = FormatHotkey(_hotkeyModifiers, _hotkeyVirtualKey);
+
+    internal static string FormatHotkey(uint modifiers, uint virtualKey)
     {
         var parts = new System.Collections.Generic.List<string>();
 
         // MOD_CTRL = 0x0002, MOD_SHIFT = 0x0004, MOD_ALT = 0x0001, MOD_WIN = 0x0008
-        if ((_hotkeyModifiers & 0x0002) != 0) parts.Add("Ctrl");
-        if ((_hotkeyModifiers & 0x0004) != 0) parts.Add("Shift");
-        if ((_hotkeyModifiers & 0x0001) != 0) parts.Add("Alt");
-        if ((_hotkeyModifiers & 0x0008) != 0) parts.Add("Win");
+        if ((modifiers & 0x0002) != 0) parts.Add("Ctrl");
+        if ((modifiers & 0x0004) != 0) parts.Add("Shift");
+        if ((modifiers & 0x0001) != 0) parts.Add("Alt");
+        if ((modifiers & 0x0008) != 0) parts.Add("Win");
 
-        var keyChar = _hotkeyVirtualKey is >= 0x41 and <= 0x5A
-            ? ((char)_hotkeyVirtualKey).ToString()
-            : $"0x{_hotkeyVirtualKey:X2}";
+        var keyChar = virtualKey is >= 0x41 and <= 0x5A
+            ? ((char)virtualKey).ToString()
+            : $"0x{virtualKey:X2}";
 
         parts.Add(keyChar);
-        HotkeyDisplay = string.Join(" + ", parts);
+        return string.Join(" + ", parts);
     }
 
     // ── INotifyPropertyChanged ───────────────────────────────────────────────

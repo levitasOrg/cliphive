@@ -22,6 +22,18 @@ public sealed class SettingsViewModelTests
     }
 
     [Fact]
+    public void ClearShortcut_RoundTripsIndependently()
+    {
+        var (vm, _, saved) = CreateSut();
+        Assert.Equal("Ctrl + Alt + D", vm.ClearDisplay);
+        vm.SetClearShortcut(6, 0x48);
+        vm.SaveCommand.Execute(null);
+        var restored = CreateSut(saved()).vm;
+        Assert.Equal("Ctrl + Shift + H", restored.ClearDisplay);
+        Assert.Equal("Ctrl + Shift + V", restored.HotkeyDisplay);
+    }
+
+    [Fact]
     public void Save_PreservesSettingsTheDialogDoesNotEdit()
     {
         // Regression: Save used to construct a fresh AppSettings, silently resetting

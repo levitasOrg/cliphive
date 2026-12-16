@@ -52,17 +52,17 @@ public partial class SettingsWindow : Window
     private void HotkeyBox_GotFocus(object sender, RoutedEventArgs e)
     {
         _capturingHotkey = true;
-        HotkeyBox.Background = new SolidColorBrush(Color.FromRgb(0x2E, 0x2E, 0x4A));
-        HotkeyBox.Text = "Press a key combination…";
+        ((TextBox)sender).Background = new SolidColorBrush(Color.FromRgb(0x2E, 0x2E, 0x4A));
+        ((TextBox)sender).SetCurrentValue(TextBox.TextProperty, "Press a key combination…");
     }
 
     private void HotkeyBox_LostFocus(object sender, RoutedEventArgs e)
     {
         _capturingHotkey = false;
-        HotkeyBox.ClearValue(TextBox.BackgroundProperty);
+        ((TextBox)sender).ClearValue(TextBox.BackgroundProperty);
         // Restore the display string from the ViewModel.
         if (_viewModel is not null)
-            HotkeyBox.Text = _viewModel.HotkeyDisplay;
+            ((TextBox)sender).GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
     }
 
     private void HotkeyBox_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -83,7 +83,7 @@ public partial class SettingsWindow : Window
         // Escape cancels capture without saving.
         if (key == Key.Escape)
         {
-            HotkeyBox.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+            ((TextBox)sender).MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
             e.Handled = true;
             return;
         }
@@ -108,11 +108,16 @@ public partial class SettingsWindow : Window
 
         if (_viewModel is not null)
         {
-            _viewModel.HotkeyModifiers = modifiers;
-            _viewModel.HotkeyVirtualKey = vkCode;
+            if (sender == ClearBox)
+                _viewModel.SetClearShortcut(modifiers, vkCode);
+            else
+            {
+                _viewModel.HotkeyModifiers = modifiers;
+                _viewModel.HotkeyVirtualKey = vkCode;
+            }
         }
 
-        HotkeyBox.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+        ((TextBox)sender).MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
         e.Handled = true;
     }
 }

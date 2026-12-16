@@ -10,6 +10,19 @@ namespace ClipHive;
 internal static class Win32
 {
     // ── Hotkey modifier constants ──────────────────────────────────────────────
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int MessageBoxW(IntPtr owner, string text, string caption, uint flags);
+
+    internal static bool ConfirmClearHistory()
+    {
+        const uint yesNo = 4, warning = 0x30, defaultNo = 0x100;
+        const uint setForeground = 0x10000, topmost = 0x40000;
+        const int yes = 6;
+        return MessageBoxW(IntPtr.Zero,
+            "Delete all saved clipboard history, including pinned items? This cannot be undone.",
+            "Clear clipboard history", yesNo | warning | defaultNo | setForeground | topmost) == yes;
+    }
+
     public const uint MOD_ALT   = 0x0001;
     public const uint MOD_CTRL  = 0x0002;
     public const uint MOD_SHIFT = 0x0004;

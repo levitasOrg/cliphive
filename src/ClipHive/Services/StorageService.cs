@@ -47,7 +47,7 @@ public sealed class StorageService : IStorageService, IDisposable
         _connection.Open();
 
         using var wal = _connection.CreateCommand();
-        wal.CommandText = "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;";
+        wal.CommandText = "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA secure_delete=ON;";
         wal.ExecuteNonQuery();
 
         EnsureSchema();
@@ -397,6 +397,23 @@ public sealed class StorageService : IStorageService, IDisposable
                 ? "DELETE FROM clipboard_items WHERE is_pinned = 0;"
                 : "DELETE FROM clipboard_items;";
             cmd.ExecuteNonQuery();
+            if (keepPinned || string.IsNullOrEmpty(_connection.DataSource) || _connection.DataSource == ":memory:")
+                return;
+
+            // Rebuild to discard free pages left by older versions, then remove old WAL frames.
+            try
+            {
+                cmd.CommandText = "VACUUM;";
+                cmd.ExecuteNonQuery();
+                cmd.CommandText = "PRAGMA wal_checkpoint(TRUNCATE);";
+                using var result = cmd.ExecuteReader();
+                if (!result.Read() || result.GetInt32(0) != 0 || result.GetInt32(1) != 0)
+                    throw new HistoryCleanupException();
+            }
+            catch (SqliteException ex)
+            {
+                throw new HistoryCleanupException(ex);
+            }
         }
         finally { _lock.Release(); }
     }
@@ -542,4 +559,10 @@ public sealed class StorageService : IStorageService, IDisposable
             _lock.Dispose();
         }
     }
+}
+
+internal sealed class HistoryCleanupException : IOException
+{
+    public HistoryCleanupException(Exception? inner = null)
+        : base("History was deleted, but disk cleanup was incomplete. Close other database readers and clear history again.", inner) { }
 }
